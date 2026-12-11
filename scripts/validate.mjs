@@ -15,21 +15,21 @@ const SCHEMA_FOR = {
   'claude-desktop.json': 'mcp-remote.schema.json',
   'cursor.json': 'mcp-http.schema.json',
   'generic-stdio.json': 'mcp-remote.schema.json',
-  'vscode.json': 'vscode-mcp.schema.json',
+  'vscode.json': 'mcp-http.schema.json',
 };
 
 // Lines each TOML configuration must contain. Node has no TOML parser, and these files
-// are three lines long, so an exact line check is enough.
+// are a few lines long, so an exact line check is enough. The Codex file points at the
+// sign-in address, so it carries no key setting.
 const TOML_LINES = {
   'codex.toml': [
     '[mcp_servers.packetexchange]',
-    'url = "https://packetexchange.io/mcp/http"',
-    'bearer_token_env_var = "PACKETEXCHANGE_API_KEY"',
+    'url = "https://packetexchange.io/mcp/connect"',
   ],
 };
 
-// A real key has a long random tail; the documented placeholder `wmmn_live_sk_...` does not.
-const KEY_PATTERN = /wmmn_(live|test)_sk_[A-Za-z0-9]{8,}/;
+// A real key has a long random tail; the documented placeholder `px_live_sk_...` does not.
+const KEY_PATTERN = /px_(live|test)_sk_[A-Za-z0-9]{8,}/;
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const errors = [];

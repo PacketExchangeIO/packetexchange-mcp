@@ -1,10 +1,7 @@
 {
   "mcpServers": {
     "packetexchange": {
-      "url": "https://packetexchange.io/mcp/http",
-      "headers": {
-        "Authorization": "Bearer ${env:PACKETEXCHANGE_API_KEY}"
-      }
+      "url": "https://packetexchange.io/mcp/connect"
     }
   }
 }

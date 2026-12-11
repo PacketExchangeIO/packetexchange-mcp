@@ -1,19 +1,8 @@
 {
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "packetexchange-api-key",
-      "description": "PacketExchange API key",
-      "password": true
-    }
-  ],
-  "servers": {
+  "mcpServers": {
     "packetexchange": {
       "type": "http",
-      "url": "https://packetexchange.io/mcp/http",
-      "headers": {
-        "Authorization": "Bearer ${input:packetexchange-api-key}"
-      }
+      "url": "https://packetexchange.io/mcp/connect"
     }
   }
 }
