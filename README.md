@@ -10,54 +10,65 @@
   <a href="https://smithery.ai/servers/packetexchange/voice-sms"><img src="https://smithery.ai/badge/packetexchange/voice-sms" alt="Smithery"></a>
 </p>
 
-PacketExchange runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) server. Once your client is connected, an agent can search the marketplace, compare routes, run a phone verification, send an SMS, place a call and follow it, and check the account balance, by calling tools by name.
+PacketExchange runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) server. Once your AI app is connected, it can search the marketplace, compare routes, verify a phone number, send an SMS, place a call and follow it, and check your balance.
 
-This repository holds the documentation and ready-to-use client configurations. There is nothing to build or host: the server runs at PacketExchange.
+You connect by signing in with your PacketExchange account. Your app opens a browser, you sign in, choose what the app may do and allow it. There is nothing to install and no key to paste.
+
+This repository holds the documentation and ready-to-use client configurations. The server runs at PacketExchange, so there is nothing to build or host.
 
 ## Server
 
 | | |
 | --- | --- |
-| Endpoint | `https://packetexchange.io/mcp/http` |
+| Sign-in address (recommended) | `https://packetexchange.io/mcp/connect` |
+| API-key address | `https://packetexchange.io/mcp/http`, for scripts and servers that cannot sign in |
 | Transport | Streamable HTTP, stateless (every request stands alone, with no session to keep) |
-| Legacy endpoint | `https://packetexchange.io/mcp/sse`, for clients that only speak the older HTTP+SSE transport |
-| Tools | 33: 15 marketplace and account tools, 18 Switch tools |
-| Authentication | `Authorization: Bearer <API key>` header, set in your client configuration. The three public tools work without it. |
+| Sign-in | OAuth 2.1 with your PacketExchange account. You choose the permissions the app gets. |
+| API key | Optional `Authorization: Bearer <API key>` header on the API-key address. The three public tools work without it. |
+| Tools | 14, described in [docs/tools.md](docs/tools.md). Your client reads the current list from the server with `tools/list`. |
 
 ## Install
 
-Pick your client and copy its configuration:
+Pick your app. Each guide on the site walks through the steps, and is also available as Markdown by adding `.md` to its address (for example [packetexchange.io/mcp/claude.md](https://packetexchange.io/mcp/claude.md)).
 
-| Client | Guide | Configuration |
-| --- | --- | --- |
-| Claude Code | [docs/setup/claude-code.md](docs/setup/claude-code.md) | [configs/claude-code.json](configs/claude-code.json) |
-| Claude Desktop | [docs/setup/claude-desktop.md](docs/setup/claude-desktop.md) | [configs/claude-desktop.json](configs/claude-desktop.json) |
-| Cursor | [docs/setup/cursor.md](docs/setup/cursor.md) | [configs/cursor.json](configs/cursor.json) |
-| VS Code | [docs/setup/vscode.md](docs/setup/vscode.md) | [configs/vscode.json](configs/vscode.json) |
-| Codex | [docs/setup/codex.md](docs/setup/codex.md) | [configs/codex.toml](configs/codex.toml) |
-| Any other MCP client | [docs/setup/other-clients.md](docs/setup/other-clients.md) | [configs/generic-stdio.json](configs/generic-stdio.json) |
+| App | Guide on the site | Guide in this repository | Configuration |
+| --- | --- | --- | --- |
+| Claude on the web and desktop | [/mcp/claude](https://packetexchange.io/mcp/claude) | [claude-desktop.md](docs/setup/claude-desktop.md) | Added in Claude as a custom connector, or [configs/claude-desktop.json](configs/claude-desktop.json) with an API key |
+| Claude Code | [/mcp/claude](https://packetexchange.io/mcp/claude) | [claude-code.md](docs/setup/claude-code.md) | [configs/claude-code.json](configs/claude-code.json) |
+| ChatGPT | [/mcp/chatgpt](https://packetexchange.io/mcp/chatgpt) | [other-clients.md](docs/setup/other-clients.md) | Added in ChatGPT |
+| Copilot | [/mcp/copilot](https://packetexchange.io/mcp/copilot) | [vscode.md](docs/setup/vscode.md) | [configs/vscode.json](configs/vscode.json) |
+| Cursor | [/mcp/cursor](https://packetexchange.io/mcp/cursor) | [cursor.md](docs/setup/cursor.md) | [configs/cursor.json](configs/cursor.json) |
+| Gemini and Antigravity CLI | [/mcp/gemini](https://packetexchange.io/mcp/gemini) | [other-clients.md](docs/setup/other-clients.md) | Added in the app, or with one command |
+| Perplexity | [/mcp/perplexity](https://packetexchange.io/mcp/perplexity) | [other-clients.md](docs/setup/other-clients.md) | Added in Perplexity |
+| Mistral Vibe | [/mcp/mistral](https://packetexchange.io/mcp/mistral) | [other-clients.md](docs/setup/other-clients.md) | Added in Vibe |
+| Grok | [/mcp/grok](https://packetexchange.io/mcp/grok) | [other-clients.md](docs/setup/other-clients.md) | Added in Grok |
+| VS Code | [/mcp/vscode](https://packetexchange.io/mcp/vscode) | [vscode.md](docs/setup/vscode.md) | [configs/vscode.json](configs/vscode.json) |
+| Codex | [/mcp/codex](https://packetexchange.io/mcp/codex) | [codex.md](docs/setup/codex.md) | [configs/codex.toml](configs/codex.toml) |
+| Any other MCP client | | [other-clients.md](docs/setup/other-clients.md) | [configs/generic-stdio.json](configs/generic-stdio.json) (API key) |
 
-Clients that connect to remote servers directly need only the URL and the header. For example, a client that reads an `mcpServers` file with environment variable expansion:
+In a client that reads an `mcpServers` file, the whole set-up is the address:
 
 ```json
 {
   "mcpServers": {
     "packetexchange": {
-      "type": "http",
-      "url": "https://packetexchange.io/mcp/http",
-      "headers": {
-        "Authorization": "Bearer ${PACKETEXCHANGE_API_KEY}"
-      }
+      "url": "https://packetexchange.io/mcp/connect"
     }
   }
 }
 ```
 
-Clients that can only start local commands reach the server through the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge, which needs a current Node.js LTS release.
+In Claude Code it is one command:
+
+```sh
+claude mcp add --transport http packetexchange https://packetexchange.io/mcp/connect
+```
+
+The first time the client connects, your browser opens the PacketExchange sign-in. Sign in, pick the permissions and allow.
 
 ## Quick start
 
-With the server connected, try a public tool. These need no key and cost nothing:
+With the server connected, try a public tool. These cost nothing:
 
 - "What are the five cheapest voice routes to Kenya on PacketExchange? Include the seller-stated ASR."
 - "Give me a summary of the PacketExchange marketplace right now."
@@ -66,46 +77,90 @@ More in [docs/example-prompts.md](docs/example-prompts.md).
 
 ## Tools
 
-| Group | Tools |
-| --- | --- |
-| Discover (public, free) | `wmmn_list_routes`, `wmmn_route_details`, `wmmn_market_summary` |
-| Route | `wmmn_resolve_route`, `wmmn_purchase_route`, `wmmn_list_purchases` |
-| Send (billed) | `wmmn_send_sms`, `wmmn_make_call`, `wmmn_get_call` (free) |
-| Verify | `wmmn_send_voice_otp`, `wmmn_verify_start`, `wmmn_verify_check` |
-| Account | `wmmn_get_balance`, `wmmn_list_transactions`, `wmmn_topup_x402` |
-| Switch (Switch plan) | 18 `switch_*` tools for routing, customers, suppliers, rates, invoicing and fraud settings |
+| Group | Tool | Title | Notes |
+| --- | --- | --- | --- |
+| Discover | `px_list_routes` | Search marketplace routes | Public, read only |
+| | `px_route_details` | Route details | Public, read only |
+| | `px_market_summary` | Marketplace summary | Public, read only |
+| Route | `px_resolve_route` | Preview Smart Routing for a number | Read only |
+| | `px_purchase_route` | Connect a marketplace route | No upfront charge |
+| | `px_list_purchases` | List connected routes | Read only |
+| Send | `px_send_sms` | Send an SMS | Spends money |
+| | `px_make_call` | Place a voice call | Spends money |
+| | `px_get_call` | Get call status | Read only |
+| Verify | `px_send_voice_otp` | Send a one-time code by voice call | Spends money |
+| | `px_verify_start` | Start a 2FA verification | Spends money |
+| | `px_verify_check` | Check a 2FA code | Free |
+| Account | `px_get_balance` | Account balance | Read only |
+| | `px_list_transactions` | Billing transactions | Read only |
 
-`wmmn_make_call` places the call asynchronously and can speak text, play audio and collect keypad digits once the call is answered. It waits a short time for the result; if the call is still running, `wmmn_get_call` reads its status, cost and gathered digits later.
+`px_make_call` can speak text, play audio and collect keypad digits once the call is answered. It waits a short time for the result. If the call is still running, `px_get_call` reads its status, cost and gathered digits later.
 
-The full reference, with parameters, required scopes and cost notes, is in [docs/tools.md](docs/tools.md).
+The full reference, with parameters, permissions and cost notes, is in [docs/tools.md](docs/tools.md).
 
 ## Authentication
 
-Using account tools needs a PacketExchange account with prepaid credit: sign up at [packetexchange.io](https://packetexchange.io), add credit, and create an API key in the dashboard under **API keys**.
+### Sign in (recommended)
 
-- The key is sent as an `Authorization: Bearer <key>` header, configured once in your MCP client. It is the only way the server accepts a key: no tool takes a key as an argument, so the key never passes through the model or into the conversation.
-- The public tools (`wmmn_list_routes`, `wmmn_route_details`, `wmmn_market_summary`) work without a key. Any other tool called on a connection without one returns an error asking you to add the header.
+Connect to `https://packetexchange.io/mcp/connect`. Your app opens a browser, you sign in with your PacketExchange account, pick the permissions and allow. There is no key to paste.
+
+An app can ask for these permissions, and you choose which to give:
+
+| Permission | Lets the app |
+| --- | --- |
+| `routes:read` | Preview which route Smart Routing would use for a number |
+| `account:read` | Read your balance, transactions and connected routes |
+| `voice:send` | Place calls, read codes out by voice and check call status |
+| `sms:send` | Send SMS |
+| `verify:write` | Send and check verification codes |
+| `purchases:write` | Connect marketplace routes to your account |
+
+You can see each connected app and its activity at [packetexchange.io/dashboard/settings/connected-apps](https://packetexchange.io/dashboard/settings/connected-apps), and disconnect it there at any time.
+
+### API key
+
+Scripts and servers that cannot sign in use `https://packetexchange.io/mcp/http` with an `Authorization: Bearer <API key>` header. Create keys at [packetexchange.io/dashboard/api-keys](https://packetexchange.io/dashboard/api-keys). Live keys start `px_live_sk_` and test keys start `px_test_sk_`.
+
+- The key goes only in the header, configured once in your client. No tool takes a key as an argument, so the key never passes through the model or into the conversation.
+- The public tools (`px_list_routes`, `px_route_details`, `px_market_summary`) work on this address without a key.
 - Use a dedicated key with only the scopes the agent needs. Read [docs/security.md](docs/security.md) before using account tools.
 
 ## Costs
 
-Tools that spend money say so in their descriptions, so the agent knows before it calls them. Calls and messages are billed from your prepaid balance at the route price plus the platform fee (2% of the route rate, capped at $0.001 per call or message). See [pricing](https://packetexchange.io/pricing) for details.
+Calls and messages are paid from your prepaid balance at the route price plus the platform fee (2% of the route rate, capped at $0.001 per call or message). See [pricing](https://packetexchange.io/pricing) for details.
+
+Tools that spend money work in two steps. The first call sends nothing and returns a quote with the price, what it covers, your balance and a `quote_id`. The agent shows you the quote, and only when you agree calls again with `confirm: true` and that `quote_id`. A quote is valid for 10 minutes and only for the same arguments, and a quote that is never confirmed costs nothing. An unanswered call costs nothing either.
+
+Every signed-in AI connection has spend limits, enforced by PacketExchange.
+
+| Limit | Automatic | Once the account has passed the ID check and is 30 days old |
+| --- | --- | --- |
+| Spending a day | $10 | $50 |
+| Spending on one send | $2 | $10 |
+| Sends a minute | 5 | 20 |
+| Calls at once | 1 | 3 |
+
+The automatic limits also refuse premium-rate and high-risk numbers. The account owner can set their own limits, including the dialling codes allowed, and see each connection's activity at [connected apps](https://packetexchange.io/dashboard/settings/connected-apps). A send that a limit stops returns an error saying which limit it was. API keys can carry the same limits, set on the key.
 
 ## Good to know
 
 - ASR and ACD figures on listings are stated by the seller, not measured by PacketExchange.
-- `wmmn_send_sms` returns the send-time outcome (accepted, sent or failed). The delivery outcome, when the route returns a carrier receipt, is available from the REST API (`GET /comms/sms/{messageId}`) and the `sms.delivered` and `sms.failed` webhooks.
+- `px_send_sms` returns the send-time outcome (accepted, sent or failed). The delivery outcome, when the route returns a delivery receipt, is available from the REST API (`GET /comms/sms/{messageId}`) and the `sms.delivered` and `sms.failed` webhooks.
 - Voice passcodes and spoken call actions can use English, Spanish, French, German, Portuguese and Hindi.
-- Test keys (`wmmn_test_sk_...`) simulate calls and messages against test credit. They can read Switch data but cannot change it, and cannot make x402 top-ups: those requests are refused with `TEST_KEY_NOT_ALLOWED`.
+- Test keys (`px_test_sk_...`) simulate calls and messages against test credit. Connecting a route needs a live key, so a test key is refused with `TEST_KEY_NOT_ALLOWED`.
 - Use PacketExchange for transactional messages and calls to people who expect them, such as verification codes, alerts and appointment reminders.
 
 ## Links
 
-- MCP server overview: [packetexchange.io/mcp](https://packetexchange.io/mcp)
-- Developers: [packetexchange.io/developers](https://packetexchange.io/developers)
-- API reference: [packetexchange.io/api-docs](https://packetexchange.io/api-docs)
-- OpenAPI specification: [packetexchange-openapi](https://github.com/PacketExchangeIO/packetexchange-openapi)
-- Support: [support@packetexchange.io](mailto:support@packetexchange.io)
+- [MCP server overview](https://packetexchange.io/mcp)
+- Set-up guides for [Claude](https://packetexchange.io/mcp/claude), [ChatGPT](https://packetexchange.io/mcp/chatgpt), [Copilot](https://packetexchange.io/mcp/copilot), [Cursor](https://packetexchange.io/mcp/cursor), [Gemini](https://packetexchange.io/mcp/gemini), [Perplexity](https://packetexchange.io/mcp/perplexity), [Mistral Vibe](https://packetexchange.io/mcp/mistral), [Grok](https://packetexchange.io/mcp/grok), [VS Code](https://packetexchange.io/mcp/vscode), [Codex](https://packetexchange.io/mcp/codex)
+- [Connected apps](https://packetexchange.io/dashboard/settings/connected-apps)
+- [API keys](https://packetexchange.io/dashboard/api-keys)
+- [Pricing](https://packetexchange.io/pricing)
+- [Developers](https://packetexchange.io/developers)
+- [API reference](https://packetexchange.io/api-docs)
+- [OpenAPI specification](https://github.com/PacketExchangeIO/packetexchange-openapi)
+- Support at [support@packetexchange.io](mailto:support@packetexchange.io)
 
 ## License
 

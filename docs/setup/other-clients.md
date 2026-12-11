@@ -1,36 +1,53 @@
 # Other MCP clients
 
-The server works with any client that supports the Streamable HTTP transport, the older HTTP+SSE transport, or that can start a local command.
+The server works with any client that supports the Streamable HTTP transport, or that can start a local command.
 
-## Streamable HTTP (recommended)
+## AI apps with a guide on the site
+
+These apps add PacketExchange in their own settings, with no configuration file. Each guide walks through the steps.
+
+| App | Guide |
+| --- | --- |
+| ChatGPT | [packetexchange.io/mcp/chatgpt](https://packetexchange.io/mcp/chatgpt) |
+| Copilot | [packetexchange.io/mcp/copilot](https://packetexchange.io/mcp/copilot) |
+| Gemini and Antigravity CLI | [packetexchange.io/mcp/gemini](https://packetexchange.io/mcp/gemini) |
+| Perplexity | [packetexchange.io/mcp/perplexity](https://packetexchange.io/mcp/perplexity) |
+| Mistral Vibe | [packetexchange.io/mcp/mistral](https://packetexchange.io/mcp/mistral) |
+| Grok | [packetexchange.io/mcp/grok](https://packetexchange.io/mcp/grok) |
+
+Each guide is also available as Markdown by adding `.md` to its address.
+
+## Streamable HTTP with sign-in (recommended)
 
 Point the client at:
+
+```text
+https://packetexchange.io/mcp/connect
+```
+
+The client finds the PacketExchange sign-in (OAuth 2.1) by itself and opens a browser. Sign in with your PacketExchange account, pick the permissions and allow. Nothing goes in the configuration apart from the address.
+
+## Streamable HTTP with an API key
+
+Scripts and servers that cannot sign in point the client at:
 
 ```text
 https://packetexchange.io/mcp/http
 ```
 
-and configure it to send this header on every request:
+and send this header on every request:
 
 ```text
 Authorization: Bearer <your API key>
 ```
 
-The server is stateless: each JSON-RPC request is a `POST` answered with a JSON body, there is no session id, and any request may follow any other. It offers no standalone server stream, so a `GET` returns 405. Read the key from an environment variable or your client's secret store rather than writing it into a configuration file.
+Create the key at [packetexchange.io/dashboard/api-keys](https://packetexchange.io/dashboard/api-keys). Read it from an environment variable or your client's secret store rather than writing it into a configuration file. Without the header, the three public tools still work.
 
-## Legacy HTTP+SSE
-
-Clients that only speak the older transport can use:
-
-```text
-https://packetexchange.io/mcp/sse
-```
-
-The client opens the event stream with `GET /mcp/sse`, sending the `Authorization` header on that request; the key is bound to the stream for its lifetime. It then posts messages to the URL in the `endpoint` event. If a stream drops, the client reconnects and gets a new session. Prefer Streamable HTTP where you can.
+The server is stateless. Each JSON-RPC request is a `POST` answered with a JSON body, there is no session id, and any request may follow any other.
 
 ## Clients that start local commands
 
-Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a bridge ([configs/generic-stdio.json](../../configs/generic-stdio.json)):
+Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a bridge, with an API key ([configs/generic-stdio.json](../../configs/generic-stdio.json)).
 
 ```json
 {
@@ -54,7 +71,7 @@ Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a bridge ([confi
 }
 ```
 
-Replace `YOUR_API_KEY` with your key. The bridge needs a current Node.js LTS release. If your client uses a different file format, run the same command with `PACKETEXCHANGE_AUTH_HEADER` set in its environment:
+Replace `YOUR_API_KEY` with your key. The bridge needs a current Node.js LTS release. If your client uses a different file format, run the same command with `PACKETEXCHANGE_AUTH_HEADER` set in its environment.
 
 ```sh
 PACKETEXCHANGE_AUTH_HEADER="Bearer $PACKETEXCHANGE_API_KEY" \
@@ -64,10 +81,10 @@ PACKETEXCHANGE_AUTH_HEADER="Bearer $PACKETEXCHANGE_API_KEY" \
 
 ## Agent frameworks
 
-Frameworks with an MCP client take the same URL and header. Register the server once at startup and let the framework list the tools; do not hard-code the tool list, as tools may be added.
+Frameworks with an MCP client take the same address, and the header when they use an API key. Register the server once at startup and let the framework list the tools with `tools/list`. Do not hard-code the tool list, as tools may be added.
 
 ## Check it works
 
-Call `wmmn_market_summary` with no arguments. It is free, needs no key, and returns marketplace totals. Then call `wmmn_get_balance` to confirm the header reaches the server.
+Call `px_market_summary` with no arguments. It is free and returns marketplace totals. Then call `px_get_balance` to confirm the connection reaches your account.
 
 Before calling any other tool, read [security.md](../security.md).
