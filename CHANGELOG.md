@@ -2,10 +2,13 @@
 
 All notable changes to this repository are recorded here.
 
-## [1.4.0] - 2026-12-11
+## [1.4.0] - 2026-12-12
 
 ### Added
 
+- Interactive cards in apps that support MCP Apps: route search results as a sortable table, and a price card with a button to confirm before a call or message is sent.
+- When a request needs the account owner first (the ID check, funds or a higher spend limit), apps on the latest protocol offer to open the right page.
+- The server speaks MCP `2026-07-28` beside the 2025 versions, publishes a server card at `https://packetexchange.io/mcp/http/server-card`, and is listed in the MCP Registry as `io.packetexchange/mcp`.
 - Signing in with a PacketExchange account at `https://packetexchange.io/mcp/connect`, the recommended way to connect. The app opens a browser, the person signs in, picks the permissions and allows. The README and security guidance describe each permission in plain words.
 - The two-step quote for tools that spend money (`confirm` and `quote_id`), and the spend limits on every signed-in AI connection, with how to set your own and see each connection's activity at connected apps.
 - Links to the set-up guides on the site for Claude, ChatGPT, Copilot, Cursor, Gemini, Perplexity, Mistral Vibe, Grok, VS Code and Codex.
@@ -13,7 +16,7 @@ All notable changes to this repository are recorded here.
 ### Changed
 
 - The Claude Code, Cursor, VS Code and Codex configurations connect to the sign-in address. The Claude Desktop and generic configurations use an API key at `https://packetexchange.io/mcp/http` through `mcp-remote`, and every setup guide shows the API-key alternative.
-- The tools reference covers the 14 tools with their titles, permissions, parameters and the quote step.
+- The tools reference covers every tool with its title, permissions, parameters and the quote step.
 
 ## [1.3.0] - 2026-11-11
 

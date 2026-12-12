@@ -25,7 +25,10 @@ This repository holds the documentation and ready-to-use client configurations. 
 | Transport | Streamable HTTP, stateless (every request stands alone, with no session to keep) |
 | Sign-in | OAuth 2.1 with your PacketExchange account. You choose the permissions the app gets. |
 | API key | Optional `Authorization: Bearer <API key>` header on the API-key address. The three public tools work without it. |
-| Tools | 14, described in [docs/tools.md](docs/tools.md). Your client reads the current list from the server with `tools/list`. |
+| Protocol | MCP `2026-07-28`, with the 2025 versions still served to older clients |
+| Tools | Described in [docs/tools.md](docs/tools.md). Your client reads the current list from the server with `tools/list`. |
+| Server card | `https://packetexchange.io/mcp/http/server-card` |
+| Registry name | `io.packetexchange/mcp` in the [MCP Registry](https://registry.modelcontextprotocol.io) |
 
 ## Install
 
@@ -97,6 +100,14 @@ More in [docs/example-prompts.md](docs/example-prompts.md).
 `px_make_call` can speak text, play audio and collect keypad digits once the call is answered. It waits a short time for the result. If the call is still running, `px_get_call` reads its status, cost and gathered digits later.
 
 The full reference, with parameters, permissions and cost notes, is in [docs/tools.md](docs/tools.md).
+
+### In apps that show interactive cards
+
+Apps that support MCP Apps show a route search as a table you can sort and filter, and the price of a call or message as a card before anything is sent. The price card has a button to confirm, which makes the same second call described under [Costs](#costs). Apps without cards get the same results as text.
+
+### When something needs you
+
+Some requests need the account owner first, such as passing the ID check, adding funds or raising a spend limit. The tool result says which, with a link to the page. Apps on the latest protocol offer to open that page for you.
 
 ## Authentication
 

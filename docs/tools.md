@@ -1,6 +1,6 @@
 # Tools reference
 
-The hosted server exposes the 14 tools below. Your client reads the current list from the server with `tools/list`. Each tool calls the public PacketExchange REST API, so the same permissions, limits and billing apply as for any other API caller. Parameter names below are exactly as the server declares them.
+The hosted server's tools are below. Your client reads the current list from the server with `tools/list`. Each tool calls the public PacketExchange REST API, so the same permissions, limits and billing apply as for any other API caller. Parameter names below are exactly as the server declares them.
 
 **Access** shows what a tool needs.
 
@@ -19,6 +19,8 @@ Amounts are US dollars. The platform fee is 2% of the route rate, capped at $0.0
 2. Show the quote to the person. Only if they agree, call the tool again with exactly the same arguments plus `confirm: true` and that `quote_id`.
 
 A quote is valid for 10 minutes and only for the same arguments. A quote that is never confirmed costs nothing.
+
+In apps that show interactive cards (MCP Apps), the quote appears as a price card with a button to confirm. The button makes the same second call, with `confirm: true` and the `quote_id`, so the card can never send anything other than what was priced.
 
 Every signed-in AI connection also has spend limits, enforced by PacketExchange. A send that a limit stops returns an error saying which limit it was. See [Spend limits](security.md#spend-limits).
 
